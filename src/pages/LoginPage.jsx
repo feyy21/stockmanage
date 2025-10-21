@@ -1,0 +1,87 @@
+import React, { useState } from 'react';
+import { useNavigate, Navigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { toast } from 'react-toastify';
+import { Lock, User } from 'lucide-react';
+const LoginPage = () => {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const {
+    login,
+    currentUser
+  } = useAuth();
+  const navigate = useNavigate();
+  // Redirect if already logged in
+  if (currentUser) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  const handleSubmit = async e => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await login(username, password);
+      navigate('/dashboard');
+      toast.success('Login successful!');
+    } catch (error) {
+      toast.error(error.message || 'Failed to login');
+    } finally {
+      setLoading(false);
+    }
+  };
+  return <div className="min-h-screen flex items-center justify-center bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-lg shadow-lg">
+        <div>
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            Sakal Computer
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-600">
+            ControlStock System
+          </p>
+        </div>
+        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+          <div className="rounded-md shadow-sm -space-y-px">
+            <div className="mb-4">
+              <label htmlFor="username" className="sr-only">
+                Username
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <User size={18} className="text-gray-400" />
+                </div>
+                <input id="username" name="username" type="text" required value={username} onChange={e => setUsername(e.target.value)} className="appearance-none rounded-md relative block w-full px-3 py-2 pl-10 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" placeholder="Username" />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="password" className="sr-only">
+                Password
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Lock size={18} className="text-gray-400" />
+                </div>
+                <input id="password" name="password" type="password" required value={password} onChange={e => setPassword(e.target.value)} className="appearance-none rounded-md relative block w-full px-3 py-2 pl-10 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" placeholder="Password" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <button type="submit" disabled={loading} className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-blue-300">
+              {loading ? 'Logging in...' : 'Sign in'}
+            </button>
+          </div>
+          <div className="text-sm text-center">
+            <p className="text-gray-500">
+              Demo Accounts:
+            </p>
+            <p className="text-gray-500">
+              Admin: admin / password
+            </p>
+            <p className="text-gray-500">
+              Staff: staff / password
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>;
+};
+export default LoginPage;
